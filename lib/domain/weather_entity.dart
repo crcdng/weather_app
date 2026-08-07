@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-class WeatherEntity with EquatableMixin {
+class WeatherEntity with Equatable {
   final String city;
   final String main;
   final String description;
@@ -8,15 +8,22 @@ class WeatherEntity with EquatableMixin {
   final int pressure;
   final int humidity;
 
-  const WeatherEntity(
-      {required this.city,
-      required this.main,
-      required this.description,
-      required this.temperature,
-      required this.pressure,
-      required this.humidity});
+  const WeatherEntity({
+    required this.city,
+    required this.main,
+    required this.description,
+    required this.temperature,
+    required this.pressure,
+    required this.humidity,
+  });
 
   @override
-  List<Object?> get props =>
-      [city, main, description, temperature, pressure, humidity];
+  List<Object?> get props => [
+    city,
+    main,
+    description,
+    temperature,
+    pressure,
+    humidity,
+  ];
 }

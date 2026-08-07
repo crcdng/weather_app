@@ -11,12 +11,13 @@ import 'package:weather_app/presentation/weather_screen.dart';
 class MockGetWeatherUseCase extends Mock implements GetWeatherUsecase {}
 
 const testWeatherEntity = WeatherEntity(
-    city: "Berlin",
-    main: "Clear",
-    description: "clear sky",
-    temperature: 22.91,
-    pressure: 987,
-    humidity: 60);
+  city: "Berlin",
+  main: "Clear",
+  description: "clear sky",
+  temperature: 22.91,
+  pressure: 987,
+  humidity: 60,
+);
 
 class MockWeatherNotifier extends Mock {
   Future<void> getCurrentWeather(String city);
@@ -28,7 +29,7 @@ class FakeWeatherNotifier extends WeatherNotifier {
   Failure? instrumentedFailure;
 
   FakeWeatherNotifier({required this.mockWeatherNotifier})
-      : super(usecase: MockGetWeatherUseCase());
+    : super(usecase: MockGetWeatherUseCase());
 
   void instrumentFailure(Failure failure) {
     instrumentedFailure = failure;
@@ -51,10 +52,13 @@ class FakeWeatherNotifier extends WeatherNotifier {
 
 Widget _makeTestableWidget(Widget widget, WeatherNotifier weatherNotifier) {
   return MaterialApp(
-      home: Scaffold(
-    body: WeatherNotifierProvider(
-        weatherNotifier: weatherNotifier, child: widget),
-  ));
+    home: Scaffold(
+      body: WeatherNotifierProvider(
+        weatherNotifier: weatherNotifier,
+        child: widget,
+      ),
+    ),
+  );
 }
 
 void main() {
@@ -64,16 +68,21 @@ void main() {
 
   setUp(() {
     mockWeatherNotifier = MockWeatherNotifier();
-    fakeWeatherNotifier =
-        FakeWeatherNotifier(mockWeatherNotifier: mockWeatherNotifier);
+    fakeWeatherNotifier = FakeWeatherNotifier(
+      mockWeatherNotifier: mockWeatherNotifier,
+    );
   });
 
   testWidgets('should have a textfield that allows text entry', (tester) async {
-    when(() => mockWeatherNotifier.getCurrentWeather(testCityName))
-        .thenAnswer((_) async => null);
+    when(() => mockWeatherNotifier.getCurrentWeather(testCityName)).thenAnswer((
+      _,
+    ) async {
+      return;
+    });
     fakeWeatherNotifier.resetInstrumentedFailure();
     await tester.pumpWidget(
-        _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier));
+      _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier),
+    );
     final textField = find.byType(TextField);
     expect(textField, findsOneWidget);
     await tester.enterText(textField, "Berlin");
@@ -82,23 +91,31 @@ void main() {
   });
 
   group('get weather', () {
-    testWidgets('should not show weather data when nothing is entered',
-        (tester) async {
-      when(() => mockWeatherNotifier.getCurrentWeather(testCityName))
-          .thenAnswer((invocation) async => null);
+    testWidgets('should not show weather data when nothing is entered', (
+      tester,
+    ) async {
+      when(
+        () => mockWeatherNotifier.getCurrentWeather(testCityName),
+      ).thenAnswer((_) async {
+        return;
+      });
       fakeWeatherNotifier.resetInstrumentedFailure();
       await tester.pumpWidget(
-          _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier));
+        _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier),
+      );
       expect(find.byKey(const Key('weather_data')), findsNothing);
     });
 
-    testWidgets('should show weather data when call is successful',
-        (tester) async {
-      when(() => mockWeatherNotifier.getCurrentWeather(testCityName))
-          .thenAnswer((invocation) async {});
+    testWidgets('should show weather data when call is successful', (
+      tester,
+    ) async {
+      when(
+        () => mockWeatherNotifier.getCurrentWeather(testCityName),
+      ).thenAnswer((invocation) async {});
       fakeWeatherNotifier.resetInstrumentedFailure();
       await tester.pumpWidget(
-          _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier));
+        _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier),
+      );
       final textField = find.byType(TextField);
       expect(textField, findsOneWidget);
       await tester.enterText(textField, "Berlin");
@@ -109,13 +126,16 @@ void main() {
   });
 
   group('failures getting the weather', () {
-    testWidgets('should not show a message when a CityNotFoundFailure occurs',
-        (tester) async {
-      when(() => mockWeatherNotifier.getCurrentWeather(testCityName))
-          .thenAnswer((invocation) async {});
+    testWidgets('should not show a message when a CityNotFoundFailure occurs', (
+      tester,
+    ) async {
+      when(
+        () => mockWeatherNotifier.getCurrentWeather(testCityName),
+      ).thenAnswer((invocation) async {});
       fakeWeatherNotifier.instrumentFailure(const CityNotFoundFailure());
       await tester.pumpWidget(
-          _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier));
+        _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier),
+      );
       final textField = find.byType(TextField);
       expect(textField, findsOneWidget);
       await tester.enterText(textField, "Berlin");
@@ -125,28 +145,34 @@ void main() {
     });
 
     testWidgets(
-        'should not show a message when an InvalidRequestFailure occurs',
-        (tester) async {
-      when(() => mockWeatherNotifier.getCurrentWeather(testCityName))
-          .thenAnswer((invocation) async {});
-      fakeWeatherNotifier.instrumentFailure(const InvalidRequestFailure());
-      await tester.pumpWidget(
-          _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier));
-      final textField = find.byType(TextField);
-      expect(textField, findsOneWidget);
-      await tester.enterText(textField, "Berlin");
-      // debounce function requires to wait a bit
-      await tester.pump(const Duration(seconds: 3));
-      expect(find.byKey(const Key('error_message')), findsNothing);
-    });
+      'should not show a message when an InvalidRequestFailure occurs',
+      (tester) async {
+        when(
+          () => mockWeatherNotifier.getCurrentWeather(testCityName),
+        ).thenAnswer((invocation) async {});
+        fakeWeatherNotifier.instrumentFailure(const InvalidRequestFailure());
+        await tester.pumpWidget(
+          _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier),
+        );
+        final textField = find.byType(TextField);
+        expect(textField, findsOneWidget);
+        await tester.enterText(textField, "Berlin");
+        // debounce function requires to wait a bit
+        await tester.pump(const Duration(seconds: 3));
+        expect(find.byKey(const Key('error_message')), findsNothing);
+      },
+    );
 
-    testWidgets('should show a message when a ApiKeyFailure occurs',
-        (tester) async {
-      when(() => mockWeatherNotifier.getCurrentWeather(testCityName))
-          .thenAnswer((invocation) async {});
+    testWidgets('should show a message when a ApiKeyFailure occurs', (
+      tester,
+    ) async {
+      when(
+        () => mockWeatherNotifier.getCurrentWeather(testCityName),
+      ).thenAnswer((invocation) async {});
       fakeWeatherNotifier.instrumentFailure(const ApiKeyFailure());
       await tester.pumpWidget(
-          _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier));
+        _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier),
+      );
       final textField = find.byType(TextField);
       expect(textField, findsOneWidget);
       await tester.enterText(textField, "Berlin");
@@ -156,13 +182,16 @@ void main() {
       expect(find.text(const ApiKeyFailure().message), findsOneWidget);
     });
 
-    testWidgets('should show a message when a ServerFailure occurs',
-        (tester) async {
-      when(() => mockWeatherNotifier.getCurrentWeather(testCityName))
-          .thenAnswer((invocation) async {});
+    testWidgets('should show a message when a ServerFailure occurs', (
+      tester,
+    ) async {
+      when(
+        () => mockWeatherNotifier.getCurrentWeather(testCityName),
+      ).thenAnswer((invocation) async {});
       fakeWeatherNotifier.instrumentFailure(const ServerFailure());
       await tester.pumpWidget(
-          _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier));
+        _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier),
+      );
       final textField = find.byType(TextField);
       expect(textField, findsOneWidget);
       await tester.enterText(textField, "Berlin");
@@ -172,13 +201,16 @@ void main() {
       expect(find.text(const ServerFailure().message), findsOneWidget);
     });
 
-    testWidgets('should show a message when a ConnectionFailure occurs',
-        (tester) async {
-      when(() => mockWeatherNotifier.getCurrentWeather(testCityName))
-          .thenAnswer((invocation) async {});
+    testWidgets('should show a message when a ConnectionFailure occurs', (
+      tester,
+    ) async {
+      when(
+        () => mockWeatherNotifier.getCurrentWeather(testCityName),
+      ).thenAnswer((invocation) async {});
       fakeWeatherNotifier.instrumentFailure(const ConnectionFailure());
       await tester.pumpWidget(
-          _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier));
+        _makeTestableWidget(const WeatherScreen(), fakeWeatherNotifier),
+      );
       final textField = find.byType(TextField);
       expect(textField, findsOneWidget);
       await tester.enterText(textField, "Berlin");
