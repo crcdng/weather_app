@@ -35,18 +35,14 @@ class _MainAppState extends State<MainApp> {
   }
 
   @override
-  void dispose() {
-    weatherNotifier.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
         body: Center(
           child: WeatherNotifierProvider(
-              weatherNotifier: weatherNotifier, child: const WeatherScreen()),
+            weatherNotifier: weatherNotifier,
+            child: const WeatherScreen(),
+          ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:signals/signals_flutter.dart';
 import 'package:weather_app/common/errors.dart';
 import 'weather_notifier_provider.dart';
 
@@ -35,10 +36,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xff1D1E22),
-        title: const Text(
-          'Weather App',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Weather App', style: TextStyle(color: Colors.white)),
         centerTitle: true,
       ),
       body: Padding(
@@ -53,18 +51,19 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 fillColor: const Color(0xffF3F3F3),
                 filled: true,
                 focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                    borderRadius: BorderRadius.circular(10)),
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                    borderRadius: BorderRadius.circular(10)),
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onChanged: _onTextFieldChanged,
             ),
             const SizedBox(height: 32.0),
-            ListenableBuilder(
-              listenable: weatherNotifier,
-              builder: (context, _) {
+            SignalBuilder(
+              builder: (context) {
                 // ignore Failures that occur during typing
                 if (weatherNotifier.failure is InvalidRequestFailure ||
                     weatherNotifier.failure is CityNotFoundFailure) {
@@ -80,7 +79,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                   );
                 }
                 // no Failure and no Data -> we haven't typed anything
-                else if (weatherNotifier.weatherEntity == null) {
+                else if (weatherNotifier.weatherEntity.value == null) {
                   return Container();
                 }
                 return Column(
@@ -90,10 +89,8 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          weatherNotifier.weatherEntity!.city,
-                          style: const TextStyle(
-                            fontSize: 22.0,
-                          ),
+                          weatherNotifier.weatherEntity.value!.city,
+                          style: const TextStyle(fontSize: 22.0),
                         ),
                         // TODO implement later
                         // here the ui directly accesses the API ??
@@ -108,7 +105,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                     ),
                     const SizedBox(height: 8.0),
                     Text(
-                      '${weatherNotifier.weatherEntity!.main} | ${weatherNotifier.weatherEntity!.description}',
+                      '${weatherNotifier.weatherEntity.value!.main} | ${weatherNotifier.weatherEntity.value!.description}',
                       style: const TextStyle(
                         fontSize: 16.0,
                         letterSpacing: 1.2,
@@ -123,53 +120,58 @@ class _WeatherScreenState extends State<WeatherScreen> {
                         width: 1,
                       ),
                       children: [
-                        TableRow(children: [
-                          const Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: Text(
-                              'Temperature ℃', // ℃ looks ok in the output
-                              style: TextStyle(
-                                fontSize: 16.0,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              weatherNotifier.weatherEntity!.temperature
-                                  .toString(),
-                              style: const TextStyle(
-                                fontSize: 16.0,
-                                letterSpacing: 1.2,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ]),
-                        TableRow(children: [
-                          const Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: Text(
-                              'Pressure',
-                              style: TextStyle(
-                                fontSize: 16.0,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              weatherNotifier.weatherEntity!.pressure
-                                  .toString(),
-                              style: const TextStyle(
+                        TableRow(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: Text(
+                                'Temperature ℃', // ℃ looks ok in the output
+                                style: TextStyle(
                                   fontSize: 16.0,
                                   letterSpacing: 1.2,
-                                  fontWeight: FontWeight.bold),
+                                ),
+                              ),
                             ),
-                          ),
-                        ]),
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                weatherNotifier.weatherEntity.value!.temperature
+                                    .toString(),
+                                style: const TextStyle(
+                                  fontSize: 16.0,
+                                  letterSpacing: 1.2,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        TableRow(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: Text(
+                                'Pressure',
+                                style: TextStyle(
+                                  fontSize: 16.0,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                weatherNotifier.weatherEntity.value!.pressure
+                                    .toString(),
+                                style: const TextStyle(
+                                  fontSize: 16.0,
+                                  letterSpacing: 1.2,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         TableRow(
                           children: [
                             const Padding(
@@ -185,7 +187,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                weatherNotifier.weatherEntity!.humidity
+                                weatherNotifier.weatherEntity.value!.humidity
                                     .toString(),
                                 style: const TextStyle(
                                   fontSize: 16.0,
