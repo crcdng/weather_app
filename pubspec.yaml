@@ -12,6 +12,7 @@ dependencies:
   equatable: ^2.1.0
   fpdart: ^1.2.0
   http: ^1.6.0
+  signals: ^7.1.0
 
 dev_dependencies:
   flutter_test:
