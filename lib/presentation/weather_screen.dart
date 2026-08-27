@@ -65,17 +65,17 @@ class _WeatherScreenState extends State<WeatherScreen> {
             SignalBuilder(
               builder: (context) {
                 // ignore Failures that occur during typing
-                if (weatherNotifier.failure is InvalidRequestFailure ||
-                    weatherNotifier.failure is CityNotFoundFailure) {
+                if (weatherNotifier.failure.value is InvalidRequestFailure ||
+                    weatherNotifier.failure.value is CityNotFoundFailure) {
                   return Container();
                 }
                 // signal Failures that are relevant
-                else if (weatherNotifier.failure is ApiKeyFailure ||
-                    weatherNotifier.failure is ServerFailure ||
-                    weatherNotifier.failure is ConnectionFailure) {
+                else if (weatherNotifier.failure.value is ApiKeyFailure ||
+                    weatherNotifier.failure.value is ServerFailure ||
+                    weatherNotifier.failure.value is ConnectionFailure) {
                   return Center(
                     key: const Key('error_message'),
-                    child: Text(weatherNotifier.failure!.message),
+                    child: Text(weatherNotifier.failure.value!.message),
                   );
                 }
                 // no Failure and no Data -> we haven't typed anything
