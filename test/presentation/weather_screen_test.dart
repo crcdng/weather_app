@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:signals/signals_flutter.dart';
 import 'package:weather_app/common/errors.dart';
 import 'package:weather_app/domain/get_weather_usecase.dart';
 import 'package:weather_app/domain/weather_entity.dart';
 import 'package:weather_app/presentation/weather_notifier.dart';
-import 'package:weather_app/presentation/weather_notifier_provider.dart';
 import 'package:weather_app/presentation/weather_screen.dart';
 
 class MockGetWeatherUseCase extends Mock implements GetWeatherUsecase {}
@@ -42,19 +42,28 @@ class FakeWeatherNotifier extends WeatherNotifier {
   @override
   Future<void> getCurrentWeather(String city) async {
     if (instrumentedFailure != null) {
-      failure = instrumentedFailure;
+      failure.value = instrumentedFailure;
     } else {
-      weatherEntity = testWeatherEntity;
+      weather.value = testWeatherEntity;
     }
-    notifyListeners();
   }
 }
 
 Widget _makeTestableWidget(Widget widget, WeatherNotifier weatherNotifier) {
   return MaterialApp(
     home: Scaffold(
-      body: WeatherNotifierProvider(
-        weatherNotifier: weatherNotifier,
+      body: SignalProvider.multi(
+        providers: [
+          SignalProvider<Signal<WeatherEntity?>>.value(
+            value: weatherNotifier.weather,
+          ),
+          SignalProvider<Signal<Failure?>>.value(
+            value: weatherNotifier.failure,
+          ),
+          SignalProvider<Signal<WeatherNotifier>>.value(
+            value: signal(weatherNotifier),
+          ),
+        ],
         child: widget,
       ),
     ),

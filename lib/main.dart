@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:signals/signals_flutter.dart';
 
+import 'common/errors.dart';
 import 'data/remote_datasource.dart';
 import 'data/weather_repository_impl.dart';
 import 'domain/get_weather_usecase.dart';
+import 'domain/weather_entity.dart';
 import 'presentation/weather_notifier.dart';
-import 'presentation/weather_notifier_provider.dart';
 import 'presentation/weather_screen.dart';
 
 void main() {
@@ -39,8 +41,18 @@ class _MainAppState extends State<MainApp> {
     return MaterialApp(
       home: Scaffold(
         body: Center(
-          child: WeatherNotifierProvider(
-            weatherNotifier: weatherNotifier,
+          child: SignalProvider.multi(
+            providers: [
+              SignalProvider<Signal<WeatherEntity?>>.value(
+                value: weatherNotifier.weather,
+              ),
+              SignalProvider<Signal<Failure?>>.value(
+                value: weatherNotifier.failure,
+              ),
+              SignalProvider<Signal<WeatherNotifier>>.value(
+                value: signal(weatherNotifier),
+              ),
+            ],
             child: const WeatherScreen(),
           ),
         ),

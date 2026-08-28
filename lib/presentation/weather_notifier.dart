@@ -6,7 +6,7 @@ import '../domain/weather_entity.dart';
 
 class WeatherNotifier {
   final GetWeatherUsecase usecase;
-  final weatherEntity = signal<WeatherEntity?>(null);
+  final weather = signal<WeatherEntity?>(null);
   final failure = signal<Failure?>(null);
 
   WeatherNotifier({required this.usecase});
@@ -16,14 +16,16 @@ class WeatherNotifier {
     final result = await usecase(city: city);
     result.fold(
       (failure) {
-        debugPrint("failure");
-        this.failure.value = failure;
-        weatherEntity.value = null;
+        batch(() {
+          this.failure.value = failure;
+          weather.value = null;
+        });
       },
       (entity) {
-        debugPrint("success");
-        weatherEntity.value = entity;
-        failure.value = null;
+        batch(() {
+          weather.value = entity;
+          failure.value = null;
+        });
       },
     );
   }

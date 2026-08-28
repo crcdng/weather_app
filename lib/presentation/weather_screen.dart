@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:signals/signals_flutter.dart';
 import 'package:weather_app/common/errors.dart';
-import 'weather_notifier_provider.dart';
+import '../domain/weather_entity.dart';
+import 'weather_notifier.dart';
 
 class WeatherScreen extends StatefulWidget {
   const WeatherScreen({super.key});
@@ -19,7 +20,10 @@ class _WeatherScreenState extends State<WeatherScreen> {
     // debouncing the API calls
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 800), () {
-      WeatherNotifierProvider.of(context).getCurrentWeather(query);
+      SignalProvider.of<Signal<WeatherNotifier>>(
+        context,
+        listen: false,
+      )!.value.getCurrentWeather(query);
     });
   }
 
@@ -31,7 +35,8 @@ class _WeatherScreenState extends State<WeatherScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final weatherNotifier = WeatherNotifierProvider.of(context);
+    final weather = SignalProvider.of<Signal<WeatherEntity?>>(context)!;
+    final failure = SignalProvider.of<Signal<Failure?>>(context)!;
 
     return Scaffold(
       appBar: AppBar(
@@ -65,21 +70,21 @@ class _WeatherScreenState extends State<WeatherScreen> {
             SignalBuilder(
               builder: (context) {
                 // ignore Failures that occur during typing
-                if (weatherNotifier.failure.value is InvalidRequestFailure ||
-                    weatherNotifier.failure.value is CityNotFoundFailure) {
+                if (failure.value is InvalidRequestFailure ||
+                    failure.value is CityNotFoundFailure) {
                   return Container();
                 }
-                // signal Failures that are relevant
-                else if (weatherNotifier.failure.value is ApiKeyFailure ||
-                    weatherNotifier.failure.value is ServerFailure ||
-                    weatherNotifier.failure.value is ConnectionFailure) {
+                // shows Failures that are relevant
+                else if (failure.value is ApiKeyFailure ||
+                    failure.value is ServerFailure ||
+                    failure.value is ConnectionFailure) {
                   return Center(
                     key: const Key('error_message'),
-                    child: Text(weatherNotifier.failure.value!.message),
+                    child: Text(failure.value!.message),
                   );
                 }
                 // no Failure and no Data -> we haven't typed anything
-                else if (weatherNotifier.weatherEntity.value == null) {
+                else if (weather.value == null) {
                   return Container();
                 }
                 return Column(
@@ -89,7 +94,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          weatherNotifier.weatherEntity.value!.city,
+                          weather.value!.city,
                           style: const TextStyle(fontSize: 22.0),
                         ),
                         // TODO implement later
@@ -105,7 +110,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                     ),
                     const SizedBox(height: 8.0),
                     Text(
-                      '${weatherNotifier.weatherEntity.value!.main} | ${weatherNotifier.weatherEntity.value!.description}',
+                      '${weather.value!.main} | ${weather.value!.description}',
                       style: const TextStyle(
                         fontSize: 16.0,
                         letterSpacing: 1.2,
@@ -135,8 +140,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                weatherNotifier.weatherEntity.value!.temperature
-                                    .toString(),
+                                weather.value!.temperature.toString(),
                                 style: const TextStyle(
                                   fontSize: 16.0,
                                   letterSpacing: 1.2,
@@ -161,8 +165,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                weatherNotifier.weatherEntity.value!.pressure
-                                    .toString(),
+                                weather.value!.pressure.toString(),
                                 style: const TextStyle(
                                   fontSize: 16.0,
                                   letterSpacing: 1.2,
@@ -187,8 +190,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                weatherNotifier.weatherEntity.value!.humidity
-                                    .toString(),
+                                weather.value!.humidity.toString(),
                                 style: const TextStyle(
                                   fontSize: 16.0,
                                   letterSpacing: 1.2,
