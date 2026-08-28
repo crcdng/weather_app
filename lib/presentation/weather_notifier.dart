@@ -29,4 +29,9 @@ class WeatherNotifier {
       },
     );
   }
+
+  void dispose() {
+    weather.dispose();
+    failure.dispose();
+  }
 }
